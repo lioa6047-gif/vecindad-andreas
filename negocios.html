@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IA Labs & Black Market - Recursos Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;700;900&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #39ff14;
+            --neon-orange: #ff9900;
+            --neon-pink: #ff00ff;
+            --dark-bg: #050505;
+        }
+        body { 
+            background-color: var(--dark-bg); 
+            color: white; 
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(5,5,10,0.95), rgba(5,5,10,0.9)),
+                url('https://wallpapers.com/images/hd/futuristic-city-cyberpunk-4k-8k-uy7k5j8k5j8k5j8k.jpg'); 
+            background-size: cover;
+            background-attachment: fixed;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-headline { font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; }
+        .font-tech { font-family: 'Changa', sans-serif; }
+
+        /* Efecto Glitch Suave */
+        .glitch-text { position: relative; animation: glitch-anim 4s infinite; }
+        @keyframes glitch-anim {
+            0% { text-shadow: 2px 2px 0px #ff0055, -2px -2px 0px #00f3ff; }
+            95% { text-shadow: 2px 2px 0px #ff0055, -2px -2px 0px #00f3ff; }
+            96% { text-shadow: -2px 2px 0px #ff0055, 2px -2px 0px #00f3ff; transform: translate(1px, -1px); }
+            100% { text-shadow: 2px 2px 0px #ff0055, -2px -2px 0px #00f3ff; transform: translate(0, 0); }
+        }
+
+        /* Tarjeta de Producto */
+        .product-card {
+            background: rgba(20, 25, 40, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+        }
+        /* En móvil desactivamos hover complejo para evitar "pegues" */
+        @media(hover: hover) {
+            .product-card:hover {
+                transform: translateY(-8px);
+                border-color: var(--neon-blue);
+                box-shadow: 0 0 40px rgba(0, 243, 255, 0.15);
+                background: rgba(20, 25, 40, 0.9);
+            }
+        }
+        .product-card:active {
+            transform: scale(0.98);
+        }
+        
+        /* Botón Compra */
+        .btn-buy {
+            background: linear-gradient(90deg, #00f3ff, #0066ff);
+            color: black;
+            font-weight: 800;
+            text-transform: uppercase;
+            width: 100%;
+            padding: 14px; /* Más área táctil */
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: auto; 
+            font-size: 0.95rem;
+        }
+        .btn-buy:active { transform: scale(0.96); filter: brightness(0.8); }
+
+        /* Badge IA */
+        .badge-ai {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(0,0,0,0.8); border: 1px solid var(--neon-purple);
+            color: var(--neon-purple); padding: 4px 10px;
+            border-radius: 99px; font-size: 0.6rem; font-weight: bold;
+            display: flex; align-items: center; gap: 4px;
+            z-index: 10;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- NAV (Ajustado padding para móvil) -->
+    <nav class="px-4 py-4 md:p-6 flex justify-between items-center z-50 sticky top-0 bg-black/80 backdrop-blur-md border-b border-white/5">
+        <a href="index.html" class="flex items-center gap-2 group text-white/70 hover:text-white transition active:scale-95">
+            <div class="bg-white/10 p-2 rounded-full">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i> 
+            </div>
+            <span class="text-xs font-bold uppercase tracking-widest hidden sm:inline">Volver</span>
+        </a>
+        <div class="flex items-center gap-2 bg-blue-900/30 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-blue-500/30">
+            <i data-lucide="sparkles" class="w-3 h-3 md:w-4 md:h-4 text-blue-400"></i>
+            <span class="text-[10px] md:text-xs font-bold text-blue-200">IA LABS & MODS</span>
+        </div>
+    </nav>
+
+    <!-- HEADER (Títulos responsive) -->
+    <header class="text-center px-4 mb-8 mt-6 md:mb-12 md:mt-8">
+        <span class="text-blue-400 text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase mb-2 block animate-pulse">Tecnología de Punta</span>
+        <!-- Ajuste de tamaño de texto para móviles pequeños -->
+        <h1 class="text-4xl sm:text-5xl md:text-7xl font-headline text-white mb-4 glitch-text leading-none break-words">
+            POTENCIA TU <br class="md:hidden"> <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">IMAGEN</span>
+        </h1>
+        <p class="text-gray-400 max-w-xl mx-auto text-xs sm:text-sm md:text-base font-light leading-relaxed px-2">
+            Usamos Inteligencia Artificial de Google (Gemini, Veo, Imagen 3) para crear contenido viral para ti.
+            <br><strong class="text-white">Calidad de estudio por el precio de una galleta.</strong>
+        </p>
+    </header>
+
+    <!-- PRODUCTOS GRID (1 columna móvil, 3 PC) -->
+    <main class="max-w-6xl mx-auto px-4 pb-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+
+        <!-- 1. FOTOS CON IA (NANO BANANA) -->
+        <div class="product-card group">
+            <div class="badge-ai"><i data-lucide="cpu" class="w-3 h-3"></i> IMAGEN 3</div>
+            <!-- Imagen Demo -->
+            <div class="h-48 md:h-56 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNrZO097jvOKuNM57EbkIgl-3FzQ1t0ud4Ew&s" class="w-full h-full object-cover md:object-contain transition duration-500" alt="IA Generativa Chavo Pixar">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#050510] via-transparent to-transparent pointer-events-none"></div>
+                <div class="absolute bottom-3 left-4">
+                    <span class="bg-blue-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg">TRENDING</span>
+                </div>
+            </div>
+            
+            <div class="p-5 md:p-6 flex-1 flex flex-col">
+                <div class="flex justify-between items-end mb-2">
+                    <h3 class="text-xl md:text-2xl font-headline text-white leading-none">TU FOTO x IA</h3>
+                    <div class="text-[#00f3ff] font-bold text-lg md:text-xl">S/. 1.00</div>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-400 mb-3 font-mono">Pack de 10 Imágenes</p>
+                
+                <p class="text-xs md:text-sm text-gray-300 mb-5 leading-relaxed flex-1">
+                    Mándame tu foto y te convierto en personaje de GTA, Pixar, Anime o Cyberpunk usando el modelo <strong>Nano Banana</strong>. Ideal para perfil.
+                </p>
+                
+                <a href="https://wa.me/51950133612?text=Hola,%20quiero%20el%20pack%20de%2010%20FOTOS%20IA%20por%201%20sol%20con%20Nano%20Banana." target="_blank" class="btn-buy">
+                    PEDIR PACK <i data-lucide="camera" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. VIDEOS CON IA (VEO) -->
+        <div class="product-card group border-purple-500/30">
+            <div class="badge-ai" style="border-color: #d8b4fe; color: #d8b4fe;"><i data-lucide="video" class="w-3 h-3"></i> VEO 3.1</div>
+            
+            <div class="h-48 md:h-56 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                <img src="https://imgmedia.larepublica.pe/1200x735/larepublica/original/2025/06/08/68460e8126e1e9aaac042da8.jpg" class="w-full h-full object-cover md:object-contain" alt="Video IA Chavo Realista">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#050510] via-transparent to-transparent pointer-events-none"></div>
+                <div class="absolute top-3 left-4 bg-purple-600 text-white text-[10px] font-bold px-2 py-1 rounded animate-pulse shadow-lg">
+                    OFERTA
+                </div>
+            </div>
+            
+            <div class="p-5 md:p-6 flex-1 flex flex-col">
+                <div class="flex justify-between items-end mb-2">
+                    <h3 class="text-xl md:text-2xl font-headline text-white leading-none">CINEASTA IA</h3>
+                    <div class="text-purple-400 font-bold text-lg md:text-xl">S/. 2.00</div>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-400 mb-3 font-mono">Pack de 3 Videos Cortos</p>
+                
+                <p class="text-xs md:text-sm text-gray-300 mb-5 leading-relaxed flex-1">
+                    Videos generados desde cero con <strong>Google Veo</strong>. Tú das la idea ("Chavo bailando breakdance"), yo te entrego el video HD.
+                </p>
+
+                <a href="https://wa.me/51950133612?text=Hola,%20quiero%20la%20promo%20de%203%20VIDEOS%20IA%20por%202%20soles." target="_blank" class="btn-buy" style="background: linear-gradient(90deg, #a855f7, #ec4899);">
+                    CREAR VIDEOS <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. TU PROPIO JUEGO -->
+        <div class="product-card group border-orange-500/30">
+            <div class="badge-ai" style="border-color: #f97316; color: #f97316;"><i data-lucide="gamepad-2" class="w-3 h-3"></i> GAMEDEV</div>
+            
+            <div class="h-48 md:h-56 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                <img src="https://i.ytimg.com/vi/xGBTgRwn4wU/maxresdefault.jpg" class="w-full h-full object-cover md:object-contain" alt="Desarrollo Juegos">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#050510] via-transparent to-transparent pointer-events-none"></div>
+            </div>
+            
+            <div class="p-5 md:p-6 flex-1 flex flex-col">
+                <div class="flex justify-between items-end mb-2">
+                    <h3 class="text-xl md:text-2xl font-headline text-white leading-none">CREA TU JUEGO</h3>
+                    <div class="text-orange-400 font-bold text-lg md:text-xl">S/. 5.00</div>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-400 mb-3 font-mono">Minijuego Personalizado</p>
+                <p class="text-xs md:text-sm text-gray-300 mb-5 leading-relaxed flex-1">
+                    Creo un juego estilo Flappy Bird, Memory o Clicker con TU CARA y tus reglas. Perfecto para viralizar en TikTok o regalar.
+                </p>
+                <a href="https://wa.me/51950133612?text=Hola,%20quiero%20que%20me%20crees%20un%20MINIJUEGO%20personalizado%20por%205%20soles." target="_blank" class="btn-buy" style="background: linear-gradient(90deg, #f97316, #ea580c);">
+                    CREAR JUEGO <i data-lucide="joystick" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 4. PÁGINA WEB BÁSICA -->
+        <div class="product-card group border-green-500/30">
+            <div class="badge-ai" style="border-color: #4ade80; color: #4ade80;"><i data-lucide="globe" class="w-3 h-3"></i> WEB DEV</div>
+            
+            <div class="h-48 md:h-56 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnT9eavYSUsJU97NFGqPLi_mFDFqh2qhknaQ&s" class="w-full h-full object-cover md:object-contain" alt="Diseño Web">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#050510] via-transparent to-transparent pointer-events-none"></div>
+                <div class="absolute top-3 left-4 bg-green-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg">
+                    BEST SELLER
+                </div>
+            </div>
+            
+            <div class="p-5 md:p-6 flex-1 flex flex-col">
+                <div class="flex justify-between items-end mb-2">
+                    <h3 class="text-xl md:text-2xl font-headline text-white leading-none">PÁGINA WEB</h3>
+                    <div class="text-green-400 font-bold text-lg md:text-xl">S/. 10.00</div>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-400 mb-3 font-mono">Web Personal / Negocio</p>
+                <p class="text-xs md:text-sm text-gray-300 mb-5 leading-relaxed flex-1">
+                    Te creo una web con base de datos para tus productos, panel de control y diseño moderno. ¡Inicia tu imperio digital!
+                </p>
+                <a href="https://wa.me/51950133612?text=Hola,%20me%20interesa%20la%20PAGINA%20WEB%20BASICA%20con%20base%20de%20datos%20por%2010%20soles." target="_blank" class="btn-buy" style="background: linear-gradient(90deg, #22c55e, #16a34a);">
+                    PEDIR WEB <i data-lucide="layout" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 5. DETALLES DE AMOR/AMISTAD -->
+        <div class="product-card group border-pink-500/30">
+            <div class="badge-ai" style="border-color: #ff00ff; color: #ff00ff;"><i data-lucide="heart" class="w-3 h-3"></i> DETALLES</div>
+            
+            <div class="h-48 md:h-56 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                 <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEgSnmD7zzYZZTSuQDPYAelM9UoUuX_8eXUw&s" class="w-full h-full object-cover md:object-contain" alt="Flores Digitales">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#050510] via-transparent to-transparent pointer-events-none"></div>
+            </div>
+            
+            <div class="p-5 md:p-6 flex-1 flex flex-col">
+                <div class="flex justify-between items-end mb-2">
+                    <h3 class="text-xl md:text-2xl font-headline text-white leading-none">DETALLES ÚNICOS</h3>
+                    <div class="text-pink-400 font-bold text-lg md:text-xl">S/. 2.00</div>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-400 mb-3 font-mono">Amor / Amistad</p>
+                <p class="text-xs md:text-sm text-gray-300 mb-5 leading-relaxed flex-1">
+                    Sorprende a esa persona especial. Creo flores amarillas digitales, cartas animadas o mensajes personalizados.
+                </p>
+                <a href="https://wa.me/51950133612?text=Hola,%20quiero%20un%20DETALLE%20ESPECIAL%20(Flores/Carta)%20por%202%20soles." target="_blank" class="btn-buy" style="background: linear-gradient(90deg, #ec4899, #be185d);">
+                    CREAR DETALLE <i data-lucide="gift" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 6. CARNET + MODS GTA -->
+        <div class="product-card group border-yellow-500/30">
+            <div class="badge-ai" style="border-color: #FFD700; color: #FFD700;"><i data-lucide="id-card" class="w-3 h-3"></i> GAMING</div>
+            
+            <div class="h-48 md:h-56 bg-gray-900 relative overflow-hidden flex items-center justify-center">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmYIf4mK9djUI_MOMYk5wqQJ7JwAZ6gUwXZA&s" class="w-full h-full object-cover md:object-contain grayscale group-hover:grayscale-0 transition duration-500" alt="Carnet Identidad Vecindad">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#050510] via-transparent to-transparent pointer-events-none"></div>
+            </div>
+            
+            <div class="p-5 md:p-6 flex-1 flex flex-col">
+                <div class="flex justify-between items-end mb-2">
+                    <h3 class="text-xl md:text-2xl font-headline text-white leading-none">CITIZEN PACK</h3>
+                    <div class="text-[#FFD700] font-bold text-lg md:text-xl">S/. 1.50</div>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-400 mb-3 font-mono">Identidad + Mods</p>
+                <p class="text-xs md:text-sm text-gray-300 mb-5 leading-relaxed flex-1">
+                    Incluye: <strong>Carnet de Ciudadano</strong> con tu foto + Pack de Mods (Skins del Chavo, Autos Peruanos) para GTA SA.
+                </p>
+                <a href="https://wa.me/51950133612?text=Hola,%20quiero%20mi%20CARNET%20y%20los%20MODS%20de%20GTA%20por%201.50." target="_blank" class="btn-buy" style="background: linear-gradient(90deg, #FFD700, #ff8c00);">
+                    OBTENER AHORA <i data-lucide="download" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- GARANTÍA -->
+    <footer class="bg-black/50 border-t border-white/5 py-8 mt-auto">
+        <div class="max-w-4xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div class="mb-4 md:mb-0">
+                <i data-lucide="shield-check" class="w-6 h-6 mx-auto text-green-500 mb-2"></i>
+                <h4 class="text-white font-bold text-sm uppercase">Entrega Segura</h4>
+                <p class="text-xs text-gray-500">Todo se envía por WhatsApp o Drive.</p>
+            </div>
+            <div class="mb-4 md:mb-0">
+                <i data-lucide="zap" class="w-6 h-6 mx-auto text-yellow-500 mb-2"></i>
+                <h4 class="text-white font-bold text-sm uppercase">Rápido</h4>
+                <p class="text-xs text-gray-500">Respuesta en minutos.</p>
+            </div>
+            <div>
+                <i data-lucide="smile" class="w-6 h-6 mx-auto text-blue-500 mb-2"></i>
+                <h4 class="text-white font-bold text-sm uppercase">Calidad</h4>
+                <p class="text-xs text-gray-500">Si sale feo, lo repetimos.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

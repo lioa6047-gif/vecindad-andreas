@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sorteos La Vecindad - Gana Premios</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes GTA -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Iconos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Fondo estilo billete / oscuro */
+        body { 
+            background-color: #050505; 
+            background-image: radial-gradient(#1a1a1a 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: white; 
+            font-family: 'Changa', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-headline { font-family: 'Bebas Neue', sans-serif; }
+        
+        /* Tarjeta de Ticket */
+        .ticket-card {
+            background: #111;
+            border: 2px solid #333;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        /* Efecto hover solo en PC */
+        @media(hover: hover) {
+            .ticket-card:hover {
+                border-color: #FFD700;
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(255, 215, 0, 0.2);
+            }
+        }
+        
+        /* Muescas laterales del ticket */
+        .ticket-cutout {
+            position: absolute; width: 20px; height: 20px; background: #050505; border-radius: 50%;
+            z-index: 10;
+        }
+        .cutout-l { top: 50%; left: -10px; transform: translateY(-50%); }
+        .cutout-r { top: 50%; right: -10px; transform: translateY(-50%); }
+
+        /* Botón Jugar */
+        .btn-play {
+            background: #FFD700; color: black; font-weight: bold; text-transform: uppercase;
+            border: 2px solid black; box-shadow: 3px 3px 0 white;
+            transition: all 0.1s;
+        }
+        .btn-play:active { transform: translate(2px, 2px); box-shadow: 0 0 0 white; }
+        .btn-play:disabled { background: #555; color: #888; border-color: #555; box-shadow: none; cursor: not-allowed; }
+
+        .modal-overlay {
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Header Móvil -->
+    <header class="p-4 md:p-6 text-center border-b border-gray-800 bg-black sticky top-0 z-20 shadow-lg">
+        <h1 class="text-4xl md:text-6xl font-headline text-[#FFD700] animate-pulse drop-shadow-[0_0_10px_rgba(255,215,0,0.5)]">
+            🎰 SALA DE SORTEOS
+        </h1>
+        <p class="text-gray-400 text-xs md:text-sm tracking-widest uppercase mt-2">
+            "Sorteos en vivo por TikTok"
+        </p>
+        <a href="index.html" class="inline-flex items-center gap-2 mt-4 text-xs font-bold text-white border border-white px-4 py-2 rounded hover:bg-white hover:text-black transition active:scale-95">
+            <i data-lucide="arrow-left" class="w-3 h-3"></i> VOLVER
+        </a>
+    </header>
+
+    <!-- Grid de Sorteos -->
+    <main class="max-w-6xl mx-auto p-4 mt-4 md:mt-8">
+        <div id="rafflesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- LOADING STATE -->
+            <div class="col-span-full text-center py-20 bg-[#111] border border-dashed border-gray-800 rounded-lg">
+                <i data-lucide="loader-2" class="w-12 h-12 text-[#FFD700] animate-spin mx-auto mb-4"></i>
+                <p class="text-xl text-gray-400 font-headline tracking-wider">BUSCANDO TICKETS...</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL INSCRIPCIÓN (WhatsApp) -->
+    <div id="joinModal" class="fixed inset-0 z-50 hidden flex items-end md:items-center justify-center modal-overlay p-4">
+        <div class="bg-[#1a1a1a] w-full max-w-md p-6 rounded-t-2xl md:rounded-2xl border-t-2 md:border-2 border-[#FFD700] relative shadow-[0_0_50px_rgba(255,215,0,0.3)] transform transition-transform duration-300 scale-95 opacity-0">
+            
+            <button onclick="closeJoinModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white p-2">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+            
+            <div class="text-center mb-6 mt-2">
+                <div class="bg-black w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-[#FFD700]">
+                    <i data-lucide="message-circle" class="w-8 h-8 text-[#FFD700]"></i>
+                </div>
+                <h2 class="text-2xl font-headline text-white mb-1" id="modalRaffleTitle">SORTEO</h2>
+                <p class="text-gray-400 text-sm">Precio del ticket:</p>
+                <div class="inline-block bg-[#4ade80] text-black font-bold px-4 py-1 rounded text-xl transform -rotate-2 mt-1" id="modalRafflePrice">
+                    S/. 0.00
+                </div>
+            </div>
+
+            <form id="joinForm" class="space-y-5">
+                <input type="hidden" id="modalRaffleId">
+                
+                <div>
+                    <label class="block text-[#FFD700] text-xs mb-2 font-bold tracking-wider uppercase">Escribe tu Nombre y Apellido</label>
+                    <input type="text" id="userName" class="w-full bg-black border-2 border-gray-700 p-4 text-white rounded focus:border-[#FFD700] outline-none font-bold uppercase text-lg placeholder-gray-600 transition" placeholder="Ej: DON RAMÓN" required autocomplete="off">
+                </div>
+
+                <div class="bg-gray-900 p-3 rounded text-xs text-gray-300 border border-gray-700 flex gap-3 items-start">
+                    <i data-lucide="info" class="text-blue-400 flex-shrink-0 w-5 h-5"></i>
+                    <p class="leading-relaxed">
+                        Al darle al botón, se abrirá WhatsApp para enviar tu nombre. <strong class="text-white">Deberás realizar el pago ahí</strong> para que te agregue a la lista oficial.
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-black font-bold py-4 text-xl tracking-widest rounded flex items-center justify-center gap-2 transition active:scale-95 shadow-lg">
+                    REGISTRARME EN WHATSAPP <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        // CAMBIO IMPORTANTE: Usamos getDocs en lugar de onSnapshot para ahorrar lecturas (NO tiempo real)
+        import { getFirestore, collection, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // Configuración
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIEjG4CrgKGGSp-COs-kyOECV9DwEYheI",
+            authDomain: "noticias-vecindad.firebaseapp.com",
+            projectId: "noticias-vecindad",
+            storageBucket: "noticias-vecindad.firebasestorage.app",
+            messagingSenderId: "825106771158",
+            appId: "1:825106771158:web:1bea88ae56b24cbc15ad77"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- 1. CARGAR SORTEOS (MODO AHORRO: UNA SOLA VEZ) ---
+        async function loadRaffles() {
+            const grid = document.getElementById('rafflesGrid');
+            
+            try {
+                // Solo pedimos la lista UNA vez al cargar la página.
+                // Si alguien compra un ticket, este número no cambiará hasta que recargues.
+                // Esto ahorra mucho dinero y recursos.
+                const q = query(collection(db, "sorteos"), orderBy("timestamp", "desc"));
+                const snapshot = await getDocs(q);
+
+                grid.innerHTML = ''; // Limpiar loader
+
+                if(snapshot.empty) {
+                    grid.innerHTML = `
+                        <div class="col-span-full text-center py-20 opacity-50">
+                            <i data-lucide="ghost" class="w-16 h-16 mx-auto mb-4 text-gray-600"></i>
+                            <h2 class="text-2xl font-headline text-gray-500">NO HAY SORTEOS HOY</h2>
+                            <p class="text-sm text-gray-600">Espera a que el Patrón publique uno.</p>
+                        </div>`;
+                    lucide.createIcons();
+                    return;
+                }
+
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const id = docSnap.id;
+                    
+                    // Cálculos visuales (No afectan la lógica real de inscripción)
+                    const percentage = Math.min((data.inscritos / data.max) * 100, 100);
+                    const isFull = data.inscritos >= data.max;
+                    const isClosed = data.estado === 'cerrado';
+                    
+                    let btnText = "PARTICIPAR";
+                    let btnState = "";
+                    let cardClass = "ticket-card p-6 rounded-lg h-full";
+                    let statusBadge = `<span class="bg-[#4ade80] text-black text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1">ABIERTO</span>`;
+                    
+                    if (isClosed) {
+                        btnText = "FINALIZADO";
+                        btnState = "disabled";
+                        cardClass += " opacity-50 grayscale pointer-events-none"; // Desactivar visualmente
+                        statusBadge = `<span class="bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded">CERRADO</span>`;
+                    } else if (isFull) {
+                        btnText = "AGOTADO";
+                        btnState = "disabled";
+                        statusBadge = `<span class="bg-yellow-500 text-black text-[10px] font-bold px-2 py-1 rounded">LLENO</span>`;
+                    }
+
+                    // HTML Tarjeta
+                    const html = `
+                    <div class="${cardClass}">
+                        <div>
+                            <!-- Muescas -->
+                            <div class="ticket-cutout cutout-l"></div>
+                            <div class="ticket-cutout cutout-r"></div>
+
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="bg-gray-800 text-[10px] font-bold px-2 py-1 rounded text-gray-400 border border-gray-700 font-mono">
+                                    #${id.slice(0,4).toUpperCase()}
+                                </span>
+                                ${statusBadge}
+                            </div>
+
+                            <h3 class="text-3xl md:text-4xl font-headline text-white mb-2 leading-none tracking-wide">${data.titulo}</h3>
+                            <div class="text-[#FFD700] text-2xl md:text-3xl font-bold mb-6 drop-shadow-md">S/. ${data.precio.toFixed(2)}</div>
+
+                            <!-- Barra simulada (No en tiempo real) -->
+                            <div class="bg-gray-900 rounded p-3 mb-6 border border-gray-800">
+                                <div class="flex justify-between text-[10px] text-gray-400 mb-1 uppercase font-bold tracking-wider">
+                                    <span>Cupos</span>
+                                    <span>${data.inscritos} / ${data.max}</span>
+                                </div>
+                                <div class="w-full bg-gray-700 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-[#FFD700] h-full" style="width: ${percentage}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="openJoinModal('${data.titulo}', ${data.precio})" ${btnState} 
+                                class="w-full btn-play py-4 text-lg rounded mt-auto font-gta tracking-widest hover:brightness-110 flex items-center justify-center gap-2">
+                            ${btnText} <i data-lucide="ticket" class="w-5 h-5"></i>
+                        </button>
+                    </div>`;
+                    
+                    grid.innerHTML += html;
+                });
+                lucide.createIcons();
+
+            } catch (error) {
+                console.error("Error al cargar:", error);
+                grid.innerHTML = '<p class="text-red-500 text-center col-span-3">Error de conexión. Intenta recargar.</p>';
+            }
+        }
+
+        // --- 2. MODAL Y WHATSAPP ---
+        const modal = document.getElementById('joinModal');
+        const modalContent = modal.querySelector('div');
+
+        window.openJoinModal = (title, price) => {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            document.getElementById('modalRaffleTitle').innerText = title;
+            document.getElementById('modalRafflePrice').innerText = `S/. ${price.toFixed(2)}`;
+            
+            // Foco en input (mejor UX móvil)
+            setTimeout(() => document.getElementById('userName').focus(), 100);
+        };
+
+        window.closeJoinModal = () => {
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.getElementById('joinForm').reset();
+            }, 300);
+        };
+
+        // --- 3. ENVÍO A WHATSAPP (SIN DB) ---
+        document.getElementById('joinForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('userName').value.trim();
+            const raffleTitle = document.getElementById('modalRaffleTitle').innerText;
+            
+            if(!name) return alert("Por favor escribe tu nombre.");
+
+            // Formato del mensaje automático
+            const phoneNumber = "51950133612"; // Tu número
+            const message = `Hola, vengo para participar en el sorteo *${raffleTitle}*. Mi nombre es *${name}*. ¿Cómo hago el pago?`;
+            
+            // Crear Link
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+            
+            // Abrir WhatsApp
+            window.open(whatsappUrl, '_blank');
+            
+            // Cerrar modal
+            closeJoinModal();
+        });
+
+        // Iniciar
+        loadRaffles();
+        lucide.createIcons();
+    </script>
+</body>
+</html>

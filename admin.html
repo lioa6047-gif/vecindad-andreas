@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PANEL DE CONTROL - EL PATRÓN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Changa:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body { 
+            font-family: 'Changa', sans-serif; 
+            background-color: #0f0f0f; 
+            color: white; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-headline { font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; }
+        
+        /* Inputs estilo GTA */
+        .gta-input {
+            background: #1a1a1a; border: 2px solid #333; color: white; width: 100%;
+            padding: 12px; transition: 0.3s; margin-bottom: 10px; border-radius: 8px;
+        }
+        .gta-input:focus { outline: none; border-color: #FFD700; background: #000; }
+
+        /* Botones de Navegación */
+        .nav-btn {
+            padding: 16px; width: 100%; text-align: left; cursor: pointer;
+            border-left: 4px solid transparent; transition: all 0.2s;
+            display: flex; align-items: center; gap: 12px;
+            color: #888; font-size: 1.1rem;
+        }
+        .nav-btn:active, .nav-btn:hover { background: #1a1a1a; color: white; }
+        .nav-btn.active {
+            background: #1a1a1a; border-left-color: #FFD700; color: #FFD700; font-weight: bold;
+        }
+
+        /* PUERTA DE SEGURIDAD */
+        #security-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+        }
+        
+        .security-box {
+            background: #111; border: 2px solid #333; padding: 2rem;
+            border-radius: 16px; text-align: center; max-width: 400px; width: 90%;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.2);
+        }
+        
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Ajustes Móviles */
+        .mobile-menu {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: #111;
+            border-top: 1px solid #333; display: flex; justify-content: space-around;
+            padding: 10px 0; z-index: 50;
+        }
+        .mobile-nav-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: #666; font-size: 0.7rem; background: none; border: none;
+        }
+        .mobile-nav-btn.active { color: #FFD700; }
+        
+        /* Ocultar scrollbar */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="h-screen flex flex-col md:flex-row overflow-hidden pb-16 md:pb-0">
+
+    <!-- 🛑 PUERTA DE SEGURIDAD VISUAL 🛑 -->
+    <div id="security-overlay">
+        <!-- FASE 1: CÓDIGO -->
+        <div id="phase1" class="security-box">
+            <i data-lucide="lock" class="w-12 h-12 mx-auto text-red-500 mb-4"></i>
+            <h2 class="text-2xl font-headline text-white mb-2">SEGURIDAD NIVEL 1</h2>
+            <p class="text-gray-500 text-sm mb-4">Ingresa el código numérico.</p>
+            
+            <input type="tel" id="code-input" class="gta-input text-center text-3xl tracking-[0.5em] font-bold" maxlength="6" placeholder="******" onkeyup="checkCode()">
+            <p id="error-msg-1" class="text-red-500 text-xs font-bold mt-2 hidden">ACCESO DENEGADO</p>
+        </div>
+
+        <!-- FASE 2: CONTRASEÑA -->
+        <div id="phase2" class="security-box hidden">
+            <i data-lucide="fingerprint" class="w-12 h-12 mx-auto text-[#FFD700] mb-4"></i>
+            <h2 class="text-2xl font-headline text-white mb-2">SEGURIDAD NIVEL 2</h2>
+            <p class="text-gray-500 text-sm mb-4">Contraseña Maestra.</p>
+            
+            <input type="password" id="pass-input" class="gta-input text-center text-xl" placeholder="Clave..." onkeydown="checkPass(event)">
+            <button onclick="validatePass()" class="w-full bg-[#FFD700] text-black font-bold py-3 mt-4 rounded hover:bg-white transition uppercase text-lg shadow-lg">
+                DESBLOQUEAR
+            </button>
+            <p id="error-msg-2" class="text-red-500 text-xs font-bold mt-2 hidden">CONTRASEÑA INCORRECTA</p>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE SEGURIDAD -->
+    <script>
+        function checkCode() {
+            const input = document.getElementById('code-input');
+            if (input.value === "200723") {
+                input.style.borderColor = "#4ade80";
+                setTimeout(() => {
+                    document.getElementById('phase1').classList.add('hidden');
+                    document.getElementById('phase2').classList.remove('hidden');
+                    document.getElementById('pass-input').focus();
+                }, 300);
+            } else if (input.value.length === 6) {
+                input.value = "";
+                document.getElementById('error-msg-1').classList.remove('hidden');
+                document.getElementById('phase1').classList.add('shake');
+                setTimeout(() => document.getElementById('phase1').classList.remove('shake'), 500);
+            }
+        }
+
+        function checkPass(e) { if(e.key === 'Enter') validatePass(); }
+
+        function validatePass() {
+            const input = document.getElementById('pass-input');
+            if (input.value === "maxi") {
+                document.getElementById('security-overlay').style.opacity = '0';
+                setTimeout(() => document.getElementById('security-overlay').style.display = 'none', 500);
+            } else {
+                document.getElementById('error-msg-2').classList.remove('hidden');
+                document.getElementById('phase2').classList.add('shake');
+            }
+        }
+        window.onload = () => { document.getElementById('code-input').focus(); lucide.createIcons(); }
+    </script>
+
+    <!-- SIDEBAR (PC) -->
+    <aside class="w-64 bg-black border-r border-gray-800 flex-col hidden md:flex">
+        <div class="p-6 border-b border-gray-800">
+            <h1 class="text-3xl font-headline text-[#FFD700]">PANEL DEL JEFE</h1>
+            <p class="text-xs text-gray-500">Control Total v3.0</p>
+        </div>
+        <nav class="flex-1 mt-4">
+            <button onclick="showTab('noticias')" class="nav-btn active" id="btn-noticias">
+                <i data-lucide="newspaper"></i> NOTICIAS
+            </button>
+            <button onclick="showTab('sorteos')" class="nav-btn" id="btn-sorteos">
+                <i data-lucide="ticket"></i> SORTEOS
+            </button>
+            <button onclick="showTab('musica')" class="nav-btn" id="btn-musica">
+                <i data-lucide="music"></i> MÚSICA SAD
+            </button>
+        </nav>
+        <div class="p-4">
+            <a href="index.html" target="_blank" class="w-full bg-gray-800 text-gray-300 py-2 rounded text-center block text-sm hover:bg-white hover:text-black transition">Ver Web</a>
+        </div>
+    </aside>
+
+    <!-- MENÚ MÓVIL (Celular) -->
+    <div class="md:hidden mobile-menu">
+        <button onclick="showTab('noticias')" class="mobile-nav-btn active" id="mob-noticias">
+            <i data-lucide="newspaper" class="w-6 h-6"></i> Noticias
+        </button>
+        <button onclick="showTab('sorteos')" class="mobile-nav-btn" id="mob-sorteos">
+            <i data-lucide="ticket" class="w-6 h-6"></i> Sorteos
+        </button>
+        <button onclick="showTab('musica')" class="mobile-nav-btn" id="mob-musica">
+            <i data-lucide="music" class="w-6 h-6"></i> Música
+        </button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto bg-[#0f0f0f] relative p-4 md:p-8">
+        
+        <!-- Header Móvil -->
+        <div class="md:hidden mb-6 flex justify-between items-center">
+            <h1 class="text-[#FFD700] font-headline text-3xl">PANEL ADMIN</h1>
+            <a href="index.html" target="_blank" class="bg-gray-800 p-2 rounded text-white"><i data-lucide="external-link"></i></a>
+        </div>
+
+        <!-- 1. SECCIÓN NOTICIAS -->
+        <section id="tab-noticias" class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-headline mb-4 text-white border-b border-gray-800 pb-2">PUBLICAR CHISME</h2>
+            
+            <form id="newsForm" class="bg-[#1a1a1a] p-4 md:p-6 rounded-lg border border-gray-800 mb-8 shadow-lg">
+                <div class="grid grid-cols-1 gap-4">
+                    <input type="text" id="newsTitle" class="gta-input" placeholder="TITULAR (Ej: Don Ramón paga...)" required>
+                    <div class="grid grid-cols-2 gap-4">
+                        <select id="newsTag" class="gta-input">
+                            <option value="ESCÁNDALO">ESCÁNDALO</option>
+                            <option value="POLICIALES">POLICIALES</option>
+                            <option value="URGENTE">URGENTE</option>
+                            <option value="CHISME">CHISME</option>
+                        </select>
+                        <input type="date" id="newsDate" class="gta-input" required>
+                    </div>
+                    <input type="url" id="newsImg" class="gta-input" placeholder="URL Imagen (Click derecho -> Copiar dirección imagen)" required>
+                    <textarea id="newsContent" rows="3" class="gta-input" placeholder="Cuerpo de la noticia..." required></textarea>
+                    
+                    <button type="submit" class="w-full bg-[#FFD700] hover:bg-white text-black font-bold py-4 rounded uppercase tracking-widest transition text-lg shadow-lg">
+                        PUBLICAR AHORA
+                    </button>
+                </div>
+            </form>
+
+            <h3 class="text-xl font-headline mb-4 text-gray-400">HISTORIAL</h3>
+            <div id="newsList" class="grid grid-cols-1 gap-4 pb-20">
+                <!-- Lista dinámica -->
+                <p class="text-gray-600 animate-pulse">Cargando...</p>
+            </div>
+        </section>
+
+        <!-- 2. SECCIÓN SORTEOS (MEJORADO) -->
+        <section id="tab-sorteos" class="max-w-4xl mx-auto hidden">
+            <h2 class="text-3xl font-headline mb-4 text-[#4ade80] border-b border-gray-800 pb-2">CONTROL DE APUESTAS</h2>
+            
+            <!-- Crear Sala -->
+            <div class="bg-[#1a1a1a] p-4 md:p-6 rounded-lg border border-gray-800 mb-8 shadow-lg">
+                <h3 class="text-lg font-bold mb-4 text-white">NUEVO SORTEO</h3>
+                <form id="raffleForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="raffleTitle" class="gta-input md:col-span-2" placeholder="Premio (Ej: PS5)" required>
+                    <input type="number" id="rafflePrice" class="gta-input" placeholder="Precio (S/.)" required>
+                    <input type="number" id="raffleMax" class="gta-input" value="100" placeholder="Cupos" required>
+                    <button type="submit" class="md:col-span-2 w-full bg-[#4ade80] hover:bg-green-400 text-black font-bold py-3 rounded uppercase tracking-widest transition">
+                        ABRIR SALA
+                    </button>
+                </form>
+            </div>
+
+            <!-- Lista de Salas -->
+            <div id="raffleList" class="space-y-4 pb-20">
+                <!-- Lista dinámica -->
+            </div>
+        </section>
+
+        <!-- 3. SECCIÓN MÚSICA -->
+        <section id="tab-musica" class="max-w-4xl mx-auto hidden">
+            <h2 class="text-3xl font-headline mb-4 text-purple-400 border-b border-gray-800 pb-2">DJ SAFE HOUSE</h2>
+            
+            <div class="bg-[#1a1a1a] p-6 rounded-lg border border-gray-800 shadow-lg">
+                <p class="text-gray-400 mb-4 text-sm">Cambia la canción de <strong>triste.html</strong>.</p>
+                <form id="musicForm" class="space-y-4">
+                    <input type="text" id="musicTitle" class="gta-input" placeholder="Título Canción" required>
+                    <input type="url" id="musicUrl" class="gta-input" placeholder="URL MP3 (Archive.org)" required>
+                    <button type="submit" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded uppercase tracking-widest transition">
+                        ACTUALIZAR
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL GESTIÓN DE PARTICIPANTES (MANUAL) -->
+    <div id="participantsModal" class="fixed inset-0 bg-black/95 z-[60] hidden flex flex-col items-center justify-center p-4">
+        <div class="bg-[#1a1a1a] w-full max-w-lg rounded-lg border border-gray-700 shadow-2xl flex flex-col max-h-[90vh]">
+            <!-- Header Modal -->
+            <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-900 rounded-t-lg">
+                <h3 class="text-white font-headline text-xl" id="pmTitle">GESTIONAR SALA</h3>
+                <button onclick="closeParticipantsModal()" class="text-gray-400 hover:text-white"><i data-lucide="x"></i></button>
+            </div>
+            
+            <!-- Body Modal -->
+            <div class="p-4 overflow-y-auto flex-1">
+                <!-- Formulario Agregar Manual -->
+                <div class="bg-gray-800 p-3 rounded mb-4 border border-gray-600">
+                    <p class="text-xs text-[#4ade80] font-bold mb-2 uppercase">Agregar Nuevo Participante (Pago Confirmado)</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="newPartName" class="gta-input mb-0 py-2" placeholder="Nombre del Pagador">
+                        <button onclick="addParticipantManual()" class="bg-[#4ade80] text-black font-bold px-4 rounded hover:bg-white transition">
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista -->
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-400">Inscritos: <span id="pmCount" class="text-white font-bold">0</span></span>
+                    <button onclick="startRoulette()" class="bg-[#FFD700] text-black font-bold text-xs px-3 py-2 rounded hover:bg-white flex items-center gap-1">
+                        <i data-lucide="dices"></i> SORTEAR AHORA
+                    </button>
+                </div>
+                
+                <ul id="pmList" class="space-y-2">
+                    <!-- Lista de nombres -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RULETA VISUAL -->
+    <div id="rouletteModal" class="fixed inset-0 bg-black/95 z-[100] hidden flex flex-col items-center justify-center">
+        <h1 class="text-[#FFD700] text-5xl md:text-7xl font-headline mb-10 animate-pulse text-center">BUSCANDO GANADOR...</h1>
+        
+        <div class="w-full max-w-3xl h-48 bg-[#111] border-y-8 border-[#D72638] flex items-center justify-center overflow-hidden relative shadow-[0_0_50px_rgba(255,0,0,0.5)]">
+            <div id="rouletteDisplay" class="text-4xl md:text-6xl font-bold text-white uppercase tracking-widest text-center px-4">
+                ---
+            </div>
+            <!-- Línea central -->
+            <div class="absolute inset-0 flex justify-center items-center pointer-events-none">
+                <div class="w-1 h-full bg-[#FFD700]/50 shadow-[0_0_20px_#FFD700]"></div>
+            </div>
+        </div>
+
+        <div id="winnerAnnouncement" class="hidden mt-10 text-center transform scale-0 transition-transform duration-500 px-4 w-full">
+            <p class="text-gray-400 text-xl font-headline">EL GANADOR ES:</p>
+            <h2 id="winnerText" class="text-5xl md:text-8xl font-headline text-[#4ade80] drop-shadow-[0_0_25px_rgba(74,222,128,0.8)] my-6 break-words">NOMBRE</h2>
+            <button onclick="closeRoulette()" class="px-10 py-4 bg-white text-black font-bold uppercase hover:bg-gray-300 rounded-full text-xl shadow-lg">
+                CONFIRMAR Y CERRAR
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, query, orderBy, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // CONFIGURACIÓN FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIEjG4CrgKGGSp-COs-kyOECV9DwEYheI",
+            authDomain: "noticias-vecindad.firebaseapp.com",
+            projectId: "noticias-vecindad",
+            storageBucket: "noticias-vecindad.firebasestorage.app",
+            messagingSenderId: "825106771158",
+            appId: "1:825106771158:web:1bea88ae56b24cbc15ad77"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- NAVEGACIÓN ---
+        window.showTab = (tabId) => {
+            ['noticias', 'sorteos', 'musica'].forEach(id => {
+                document.getElementById(`tab-${id}`).classList.add('hidden');
+                const btnPC = document.getElementById(`btn-${id}`);
+                const btnMob = document.getElementById(`mob-${id}`);
+                if(btnPC) btnPC.classList.remove('active');
+                if(btnMob) btnMob.classList.remove('active');
+            });
+            
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activePC = document.getElementById(`btn-${tabId}`);
+            const activeMob = document.getElementById(`mob-${tabId}`);
+            if(activePC) activePC.classList.add('active');
+            if(activeMob) activeMob.classList.add('active');
+
+            if(tabId === 'noticias') loadNews();
+            if(tabId === 'sorteos') loadRaffles();
+        };
+
+        // --- 1. LÓGICA NOTICIAS ---
+        document.getElementById('newsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "SUBIENDO...";
+            btn.disabled = true;
+
+            try {
+                await addDoc(collection(db, "noticias"), {
+                    titulo: document.getElementById('newsTitle').value,
+                    etiqueta: document.getElementById('newsTag').value,
+                    fecha: document.getElementById('newsDate').value,
+                    imagen: document.getElementById('newsImg').value,
+                    contenido: document.getElementById('newsContent').value,
+                    timestamp: serverTimestamp()
+                });
+                alert("¡Noticia publicada!");
+                e.target.reset();
+                document.getElementById('newsDate').valueAsDate = new Date();
+                loadNews();
+            } catch(err) { alert("Error: " + err.message); }
+            finally { btn.innerText = originalText; btn.disabled = false; }
+        });
+
+        async function loadNews() {
+            const list = document.getElementById('newsList');
+            const q = query(collection(db, "noticias"), orderBy("timestamp", "desc"));
+            const snap = await getDocs(q);
+            
+            list.innerHTML = "";
+            snap.forEach(docSnap => {
+                const data = docSnap.data();
+                list.innerHTML += `
+                    <div class="bg-[#1a1a1a] p-4 rounded border border-gray-800 flex justify-between items-center shadow-md">
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            <img src="${data.imagen}" class="w-12 h-12 object-cover rounded flex-shrink-0">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-white text-sm truncate">${data.titulo}</h4>
+                                <span class="text-xs text-gray-500">${data.fecha}</span>
+                            </div>
+                        </div>
+                        <button onclick="deleteNews('${docSnap.id}')" class="bg-red-900 hover:bg-red-700 text-white p-2 rounded flex-shrink-0 ml-2">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>`;
+            });
+            lucide.createIcons();
+        }
+
+        window.deleteNews = async (id) => {
+            if(confirm("¿Borrar noticia?")) {
+                await deleteDoc(doc(db, "noticias", id));
+                loadNews();
+            }
+        };
+
+        // --- 2. LÓGICA SORTEOS ---
+        document.getElementById('raffleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await addDoc(collection(db, "sorteos"), {
+                    titulo: document.getElementById('raffleTitle').value,
+                    precio: parseFloat(document.getElementById('rafflePrice').value),
+                    max: parseInt(document.getElementById('raffleMax').value),
+                    inscritos: 0,
+                    estado: 'abierto',
+                    ganador: null,
+                    timestamp: serverTimestamp()
+                });
+                e.target.reset();
+                loadRaffles();
+            } catch(err) { alert("Error: " + err.message); }
+        });
+
+        async function loadRaffles() {
+            const list = document.getElementById('raffleList');
+            const q = query(collection(db, "sorteos"), orderBy("timestamp", "desc"));
+            const snap = await getDocs(q);
+            
+            list.innerHTML = "";
+            snap.forEach(docSnap => {
+                const data = docSnap.data();
+                const isClosed = data.estado === 'cerrado';
+                
+                list.innerHTML += `
+                    <div class="bg-[#1a1a1a] p-4 rounded border-l-4 ${isClosed ? 'border-gray-500 opacity-75' : 'border-[#4ade80]'} mb-2 shadow-md">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="font-headline text-xl text-white leading-none">${data.titulo}</h3>
+                                <p class="text-xs text-gray-400 mt-1">Precio: S/. ${data.precio} | Cupos: ${data.inscritos}/${data.max}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="openParticipantsModal('${docSnap.id}', '${data.titulo}')" class="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded" title="Gestionar Participantes">
+                                    <i data-lucide="users" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteRaffle('${docSnap.id}')" class="text-red-500 hover:text-white p-2" title="Borrar Sala">
+                                    <i data-lucide="trash" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        ${isClosed ? `<div class="text-center bg-gray-800 py-1 text-xs text-[#FFD700] font-bold mt-2">GANADOR: ${data.ganador}</div>` : ''}
+                    </div>`;
+            });
+            lucide.createIcons();
+        }
+
+        window.deleteRaffle = async (id) => {
+            if(confirm("¿Eliminar sala y todos sus datos?")) {
+                await deleteDoc(doc(db, "sorteos", id));
+                loadRaffles();
+            }
+        };
+
+        // --- GESTIÓN PARTICIPANTES (MANUAL) ---
+        let currentRaffleId = null;
+
+        window.openParticipantsModal = async (raffleId, title) => {
+            currentRaffleId = raffleId;
+            document.getElementById('pmTitle').innerText = title;
+            document.getElementById('participantsModal').classList.remove('hidden');
+            loadParticipantsList();
+        };
+
+        window.closeParticipantsModal = () => {
+            document.getElementById('participantsModal').classList.add('hidden');
+            currentRaffleId = null;
+        };
+
+        async function loadParticipantsList() {
+            if(!currentRaffleId) return;
+            const list = document.getElementById('pmList');
+            const countEl = document.getElementById('pmCount');
+            list.innerHTML = '<p class="text-center text-gray-600 animate-pulse">Cargando lista...</p>';
+            
+            const q = query(collection(db, "sorteos", currentRaffleId, "participantes"), orderBy("fecha", "desc"));
+            const snap = await getDocs(q);
+            
+            list.innerHTML = "";
+            countEl.innerText = snap.size;
+
+            if(snap.empty) {
+                list.innerHTML = '<p class="text-center text-gray-600 text-sm">No hay participantes aún.</p>';
+                return;
+            }
+
+            snap.forEach(d => {
+                const p = d.data();
+                list.innerHTML += `
+                    <li class="flex justify-between items-center bg-gray-800 p-2 rounded border border-gray-700">
+                        <span class="text-white font-bold text-sm">${p.nombre}</span>
+                        <button onclick="removeParticipant('${d.id}')" class="text-red-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </li>`;
+            });
+            lucide.createIcons();
+        }
+
+        window.addParticipantManual = async () => {
+            const nameInput = document.getElementById('newPartName');
+            const name = nameInput.value.trim();
+            if(!name || !currentRaffleId) return;
+
+            try {
+                await addDoc(collection(db, "sorteos", currentRaffleId, "participantes"), {
+                    nombre: name.toUpperCase(),
+                    fecha: serverTimestamp()
+                });
+                await updateDoc(doc(db, "sorteos", currentRaffleId), {
+                    inscritos: increment(1)
+                });
+                nameInput.value = "";
+                loadParticipantsList();
+            } catch(e) { alert("Error: " + e.message); }
+        };
+
+        window.removeParticipant = async (partId) => {
+            if(!confirm("¿Eliminar de la lista?")) return;
+            try {
+                await deleteDoc(doc(db, "sorteos", currentRaffleId, "participantes", partId));
+                await updateDoc(doc(db, "sorteos", currentRaffleId), {
+                    inscritos: increment(-1)
+                });
+                loadParticipantsList();
+            } catch(e) { alert("Error: " + e.message); }
+        };
+
+        // --- RULETA FINAL ---
+        window.startRoulette = async () => {
+            if(!confirm("¿Iniciar sorteo? Esto cerrará la sala.")) return;
+            
+            // 1. Obtener participantes
+            const snap = await getDocs(collection(db, "sorteos", currentRaffleId, "participantes"));
+            if(snap.empty) { alert("¡No hay nadie inscrito!"); return; }
+
+            const participants = [];
+            snap.forEach(d => participants.push(d.data().nombre));
+
+            // 2. Cerrar Modal Gestión y Abrir Ruleta
+            closeParticipantsModal();
+            const modal = document.getElementById('rouletteModal');
+            const display = document.getElementById('rouletteDisplay');
+            const winnerDiv = document.getElementById('winnerAnnouncement');
+            
+            modal.classList.remove('hidden');
+            winnerDiv.classList.add('hidden');
+            winnerDiv.classList.remove('scale-100');
+            
+            // 3. Girar
+            let speed = 50;
+            let counter = 0;
+            const maxSpins = 50; // Más suspenso
+            
+            function spin() {
+                const randomName = participants[Math.floor(Math.random() * participants.length)];
+                display.innerText = randomName;
+                counter++;
+                
+                if (counter < maxSpins) {
+                    setTimeout(spin, speed);
+                    if (counter > maxSpins - 15) speed += 30; // Efecto freno
+                } else {
+                    // GANADOR
+                    const winner = participants[Math.floor(Math.random() * participants.length)];
+                    display.innerText = winner;
+                    display.classList.add('text-[#4ade80]', 'scale-110');
+                    
+                    setTimeout(() => {
+                        document.getElementById('winnerText').innerText = winner;
+                        winnerDiv.classList.remove('hidden');
+                        setTimeout(() => winnerDiv.classList.add('scale-100'), 100);
+                        
+                        // Guardar en BD
+                        updateDoc(doc(db, "sorteos", currentRaffleId), {
+                            estado: 'cerrado',
+                            ganador: winner
+                        });
+                        loadRaffles(); // Actualizar lista principal
+                    }, 1000);
+                }
+            }
+            spin();
+            
+            window.closeRoulette = () => {
+                modal.classList.add('hidden');
+                display.classList.remove('text-[#4ade80]', 'scale-110');
+            };
+        };
+
+        // --- 3. LÓGICA MÚSICA ---
+        document.getElementById('musicForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "GUARDANDO...";
+            
+            try {
+                await setDoc(doc(db, "config", "safe_house"), {
+                    musicTitle: document.getElementById('musicTitle').value,
+                    musicUrl: document.getElementById('musicUrl').value,
+                    updatedAt: serverTimestamp()
+                });
+                alert("Música actualizada.");
+            } catch(err) { alert("Error: " + err.message); } 
+            finally { btn.innerText = originalText; }
+        });
+
+        // Inicializar
+        document.getElementById('newsDate').valueAsDate = new Date();
+        loadNews();
+        lucide.createIcons();
+
+    </script>
+</body>
+</html>
